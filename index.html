@@ -1,0 +1,432 @@
+
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+.scene { display: flex; justify-content: center; align-items: center; padding: 2rem 1rem; min-height: 700px; }
+.phone { position: relative; width: 340px; background: #1a1a1a; border-radius: 48px; padding: 14px; box-shadow: 0 0 0 1px #333, 0 24px 60px rgba(0,0,0,0.45), inset 0 0 0 1px #444; flex-shrink: 0; }
+.phone-side-btn { position: absolute; right: -3px; top: 120px; width: 3px; height: 60px; background: #2a2a2a; border-radius: 0 2px 2px 0; }
+.phone-side-btn2 { position: absolute; right: -3px; top: 196px; width: 3px; height: 40px; background: #2a2a2a; border-radius: 0 2px 2px 0; }
+.phone-side-vol1 { position: absolute; left: -3px; top: 140px; width: 3px; height: 36px; background: #2a2a2a; border-radius: 2px 0 0 2px; }
+.phone-side-vol2 { position: absolute; left: -3px; top: 188px; width: 3px; height: 36px; background: #2a2a2a; border-radius: 2px 0 0 2px; }
+.phone-screen { background: white; border-radius: 36px; overflow: hidden; position: relative; }
+.status-bar { background: white; display: flex; justify-content: space-between; align-items: center; padding: 10px 20px 4px; font-size: 11px; font-weight: 600; color: #1a1a1a; }
+.status-icons { display: flex; gap: 5px; align-items: center; font-size: 10px; }
+.notch-wrap { display: flex; justify-content: center; position: absolute; top: 0; left: 0; right: 0; pointer-events: none; }
+.notch { width: 100px; height: 28px; background: #1a1a1a; border-radius: 0 0 18px 18px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.notch-cam { width: 10px; height: 10px; border-radius: 50%; background: #2a2a2a; border: 1.5px solid #333; }
+.notch-speaker { width: 40px; height: 5px; background: #2d2d2d; border-radius: 99px; }
+.app-body { padding: 0 12px 12px; overflow-y: auto; max-height: 580px; }
+.app-body::-webkit-scrollbar { display: none; }
+.app-header { display: flex; justify-content: space-between; align-items: center; padding: 8px 0 10px; }
+.tab-bar { display: flex; gap: 3px; background: #f1efe8; border-radius: 10px; padding: 3px; margin-bottom: 1rem; }
+.tab { flex: 1; text-align: center; padding: 6px 0; font-size: 11px; font-weight: 500; border-radius: 7px; cursor: pointer; color: #888780; border: none; background: transparent; transition: all 0.15s; }
+.tab.active { background: white; color: #2c2c2a; border: 0.5px solid rgba(0,0,0,0.12); }
+.screen { display: none; }
+.screen.active { display: block; }
+.xp-bar-wrap { background: #f1efe8; border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+.xp-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.xp-label { font-size: 11px; color: #5f5e5a; }
+.xp-val { font-size: 11px; font-weight: 500; color: #2c2c2a; }
+.xp-track { height: 5px; background: rgba(0,0,0,0.1); border-radius: 99px; overflow: hidden; }
+.xp-fill { height: 100%; background: #1D9E75; border-radius: 99px; transition: width 0.4s ease; }
+.badge-row { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+.badge { font-size: 10px; padding: 2px 7px; border-radius: 99px; font-weight: 500; }
+.badge-green { background: #E1F5EE; color: #0F6E56; }
+.badge-gray { background: #e8e6df; color: #5f5e5a; }
+.badge-amber { background: #FAEEDA; color: #633806; }
+.stat-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin-bottom: 10px; }
+.stat-card { background: #f1efe8; border-radius: 8px; padding: 8px 6px; text-align: center; }
+.stat-num { font-size: 18px; font-weight: 500; color: #2c2c2a; }
+.stat-label { font-size: 10px; color: #5f5e5a; margin-top: 1px; }
+.section-title { font-size: 10px; font-weight: 500; color: #888780; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 6px; }
+.spot-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+.spot-card { background: white; border: 0.5px solid rgba(0,0,0,0.1); border-radius: 10px; padding: 10px 12px; cursor: pointer; display: flex; align-items: center; gap: 10px; transition: border-color 0.15s; }
+.spot-card:hover { border-color: rgba(0,0,0,0.2); }
+.spot-icon { width: 32px; height: 32px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+.spot-name { font-size: 12px; font-weight: 500; color: #2c2c2a; }
+.spot-sub { font-size: 10px; color: #888780; margin-top: 1px; }
+.xp-pill { font-size: 10px; font-weight: 500; padding: 2px 6px; border-radius: 99px; background: #E1F5EE; color: #0F6E56; }
+.xp-pill.locked { background: #f1efe8; color: #888780; }
+.check { width: 16px; height: 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; margin-top: 4px; margin-left: auto; }
+.check.done { background: #1D9E75; color: white; }
+.check.pending { background: rgba(0,0,0,0.08); }
+.quest-card { background: white; border: 0.5px solid rgba(0,0,0,0.1); border-radius: 10px; padding: 12px; margin-bottom: 7px; }
+.quest-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 4px; }
+.quest-name { font-size: 12px; font-weight: 500; color: #2c2c2a; }
+.quest-xp { font-size: 11px; font-weight: 500; color: #0F6E56; }
+.quest-desc { font-size: 11px; color: #5f5e5a; line-height: 1.5; margin-bottom: 8px; }
+.quest-progress { display: flex; align-items: center; gap: 8px; }
+.q-track { flex: 1; height: 4px; background: rgba(0,0,0,0.08); border-radius: 99px; overflow: hidden; }
+.q-fill { height: 100%; border-radius: 99px; }
+.q-count { font-size: 11px; color: #888780; }
+.btn { display: block; width: 100%; padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 500; cursor: pointer; text-align: center; border: 0.5px solid rgba(0,0,0,0.15); background: transparent; color: #2c2c2a; transition: background 0.15s; margin-top: 8px; }
+.btn:hover { background: #f1efe8; }
+.btn-primary { background: #1D9E75; color: white; border-color: #1D9E75; }
+.btn-primary:hover { background: #0F6E56; }
+.feedback-area { width: 100%; min-height: 64px; border-radius: 8px; border: 0.5px solid rgba(0,0,0,0.15); background: transparent; color: #2c2c2a; font-family: inherit; font-size: 12px; padding: 8px; resize: none; margin-bottom: 8px; }
+.feedback-area:focus { outline: none; border-color: #1D9E75; }
+.rating-row { display: flex; gap: 5px; margin-bottom: 10px; }
+.star { font-size: 20px; cursor: pointer; transition: transform 0.1s; color: #ccc; }
+.star.lit { color: #BA7517; }
+.fb-q { font-size: 11px; font-weight: 500; color: #2c2c2a; margin-bottom: 6px; }
+.chip-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 10px; }
+.chip { font-size: 11px; padding: 4px 9px; border-radius: 99px; border: 0.5px solid rgba(0,0,0,0.15); cursor: pointer; background: transparent; color: #5f5e5a; transition: all 0.12s; }
+.chip.on { background: #E1F5EE; color: #0F6E56; border-color: #1D9E75; }
+.divider { height: 0.5px; background: rgba(0,0,0,0.08); margin: 10px 0; }
+.profile-wrap { text-align: center; padding: 8px 0 4px; }
+.avatar { width: 54px; height: 54px; border-radius: 50%; background: #E1F5EE; display: flex; align-items: center; justify-content: center; font-size: 24px; margin: 0 auto 8px; }
+.profile-name { font-size: 15px; font-weight: 500; color: #2c2c2a; }
+.profile-sub { font-size: 11px; color: #5f5e5a; margin-top: 2px; }
+.rank-badge { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 99px; background: #FAEEDA; color: #633806; }
+.lang-row { display: flex; gap: 5px; margin-bottom: 10px; }
+.lang-btn { flex: 1; padding: 5px; font-size: 11px; font-weight: 500; border-radius: 7px; border: 0.5px solid rgba(0,0,0,0.15); cursor: pointer; background: transparent; color: #5f5e5a; transition: all 0.12s; }
+.lang-btn.active { background: white; color: #2c2c2a; border-color: rgba(0,0,0,0.3); }
+.map-box { background: #f1efe8; border-radius: 10px; overflow: hidden; margin-bottom: 10px; }
+.toast { position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%) translateY(20px); background: #1D9E75; color: white; font-size: 12px; font-weight: 500; padding: 7px 16px; border-radius: 99px; opacity: 0; transition: all 0.3s; pointer-events: none; z-index: 200; white-space: nowrap; }
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+
+<div class="scene">
+  <div class="phone">
+    <div class="phone-side-btn"></div>
+    <div class="phone-side-btn2"></div>
+    <div class="phone-side-vol1"></div>
+    <div class="phone-side-vol2"></div>
+    <div class="phone-screen">
+      <div style="position:relative;">
+        <div class="status-bar">
+          <span>9:41</span>
+          <div class="notch-wrap"><div class="notch"><div class="notch-speaker"></div><div class="notch-cam"></div></div></div>
+          <div class="status-icons">
+            <svg width="14" height="10" viewBox="0 0 14 10"><rect x="0" y="3" width="3" height="7" rx="1" fill="#1a1a1a"/><rect x="4" y="2" width="3" height="8" rx="1" fill="#1a1a1a"/><rect x="8" y="0" width="3" height="10" rx="1" fill="#1a1a1a"/><rect x="12" y="0" width="2" height="10" rx="1" fill="#ccc"/></svg>
+            <svg width="12" height="10" viewBox="0 0 12 10"><path d="M6 2 Q9 0 12 2 Q9 4 6 6 Q3 4 0 2 Q3 0 6 2Z" fill="#1a1a1a"/></svg>
+            <svg width="22" height="10" viewBox="0 0 22 10"><rect x="0" y="1" width="19" height="8" rx="2" stroke="#1a1a1a" stroke-width="1" fill="none"/><rect x="1.5" y="2.5" width="13" height="5" rx="1" fill="#1a1a1a"/><rect x="19.5" y="3.5" width="2" height="3" rx="1" fill="#1a1a1a"/></svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="app-body">
+        <div class="app-header">
+          <div>
+            <div style="font-size:15px;font-weight:500;color:#2c2c2a;">鐵花村導覽</div>
+            <div style="font-size:10px;color:#888780;">Tiehua Village Explorer</div>
+          </div>
+          <div class="lang-row" style="margin:0;width:auto;">
+            <button class="lang-btn active" onclick="setLang('zh')" style="min-width:28px;">中</button>
+            <button class="lang-btn" onclick="setLang('en')" style="min-width:28px;">EN</button>
+            <button class="lang-btn" onclick="setLang('ja')" style="min-width:28px;">日</button>
+          </div>
+        </div>
+
+        <div class="tab-bar">
+          <button class="tab active" onclick="switchTab('home')">探索</button>
+          <button class="tab" onclick="switchTab('quest')">任務</button>
+          <button class="tab" onclick="switchTab('feedback')">回饋</button>
+          <button class="tab" onclick="switchTab('profile')">我的</button>
+        </div>
+
+        <div id="screen-home" class="screen active">
+          <div class="xp-bar-wrap">
+            <div class="xp-row">
+              <span class="xp-label" data-zh="旅人等級 Lv.3" data-en="Explorer Lv.3" data-ja="旅人 Lv.3">旅人等級 Lv.3</span>
+              <span class="xp-val" id="xp-display">240 / 500 XP</span>
+            </div>
+            <div class="xp-track"><div class="xp-fill" id="main-xp-fill" style="width:48%"></div></div>
+            <div class="badge-row">
+              <span class="badge badge-green" data-zh="文化探索者" data-en="Culture Seeker" data-ja="文化探求者">文化探索者</span>
+              <span class="badge badge-amber" data-zh="歷史守護者" data-en="History Guard" data-ja="歴史の守護者">歷史守護者</span>
+              <span class="badge badge-gray" data-zh="空間解讀師(鎖)" data-en="Space Reader(locked)" data-ja="空間解読(未開)">空間解讀師(鎖)</span>
+            </div>
+          </div>
+
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-num" id="s-visited">3</div><div class="stat-label" data-zh="已探索" data-en="Visited" data-ja="訪問済">已探索</div></div>
+            <div class="stat-card"><div class="stat-num" id="s-xp">240</div><div class="stat-label">XP</div></div>
+            <div class="stat-card"><div class="stat-num" id="s-quests">2</div><div class="stat-label" data-zh="任務完成" data-en="Quests" data-ja="クエスト">任務完成</div></div>
+          </div>
+
+          <div class="section-title" data-zh="地圖導覽" data-en="Map Guide" data-ja="マップ">地圖導覽</div>
+          <div class="map-box">
+            <svg viewBox="0 0 300 160" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block;">
+              <rect width="300" height="160" fill="#f1efe8"/>
+              <path d="M25 90 Q90 45 150 70 Q210 95 275 58" stroke="#d3d1c7" stroke-width="2" stroke-dasharray="5 4" fill="none"/>
+              <rect x="8" y="68" width="48" height="34" rx="5" fill="#E1F5EE" opacity="0.7"/>
+              <rect x="118" y="44" width="64" height="42" rx="5" fill="#E1F5EE" opacity="0.7"/>
+              <rect x="222" y="48" width="56" height="38" rx="5" fill="#FAEEDA" opacity="0.7"/>
+              <rect x="80" y="105" width="48" height="28" rx="5" fill="#d3d1c7" opacity="0.5"/>
+              <rect x="178" y="108" width="48" height="28" rx="5" fill="#d3d1c7" opacity="0.5"/>
+              <text x="32" y="88" font-size="9" fill="#0F6E56" font-weight="500" text-anchor="middle">舊宿舍</text>
+              <text x="150" y="68" font-size="9" fill="#0F6E56" font-weight="500" text-anchor="middle">音樂廣場</text>
+              <text x="250" y="72" font-size="9" fill="#633806" font-weight="500" text-anchor="middle">廢棄月台</text>
+              <text x="104" y="122" font-size="9" fill="#5f5e5a" text-anchor="middle">藝術裝置</text>
+              <text x="202" y="125" font-size="9" fill="#5f5e5a" text-anchor="middle">文創市集</text>
+              <circle cx="32" cy="82" r="5" fill="#1D9E75"/>
+              <circle cx="150" cy="62" r="5" fill="#1D9E75"/>
+              <circle cx="250" cy="66" r="5" fill="#BA7517"/>
+              <circle cx="104" cy="115" r="5" fill="#b4b2a9"/>
+              <circle cx="202" cy="118" r="5" fill="#b4b2a9"/>
+              <g transform="translate(6,140)">
+                <circle cx="5" cy="5" r="4" fill="#1D9E75"/><text x="12" y="9" font-size="8" fill="#5f5e5a">已解鎖</text>
+                <circle cx="60" cy="5" r="4" fill="#BA7517"/><text x="67" y="9" font-size="8" fill="#5f5e5a">探索中</text>
+                <circle cx="114" cy="5" r="4" fill="#b4b2a9"/><text x="121" y="9" font-size="8" fill="#5f5e5a">待解鎖</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="section-title" data-zh="景點列表" data-en="Spots" data-ja="スポット">景點列表</div>
+          <div class="spot-list">
+            <div class="spot-card" onclick="checkIn(this,0)">
+              <div class="spot-icon" style="background:#E1F5EE;">🏠</div>
+              <div style="flex:1;min-width:0;">
+                <div class="spot-name" data-zh="鐵花村舊宿舍" data-en="Old Dormitory" data-ja="旧宿舎">鐵花村舊宿舍</div>
+                <div class="spot-sub" data-zh="日式木構建物 · 1950s" data-en="Japanese-style · 1950s" data-ja="木造建築 · 1950s">日式木構建物 · 1950s</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div class="xp-pill">+60 XP</div>
+                <div class="check done" id="spot0-check">✓</div>
+              </div>
+            </div>
+            <div class="spot-card" onclick="checkIn(this,1)">
+              <div class="spot-icon" style="background:#E1F5EE;">🎵</div>
+              <div style="flex:1;min-width:0;">
+                <div class="spot-name" data-zh="原住民音樂廣場" data-en="Music Square" data-ja="音楽広場">原住民音樂廣場</div>
+                <div class="spot-sub" data-zh="在地文化演出核心" data-en="Cultural performance" data-ja="文化公演の中心">在地文化演出核心</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div class="xp-pill">+80 XP</div>
+                <div class="check done" id="spot1-check">✓</div>
+              </div>
+            </div>
+            <div class="spot-card" onclick="checkIn(this,2)">
+              <div class="spot-icon" style="background:#FAEEDA;">🚂</div>
+              <div style="flex:1;min-width:0;">
+                <div class="spot-name" data-zh="廢棄舊月台" data-en="Abandoned Platform" data-ja="旧プラットフォーム">廢棄舊月台</div>
+                <div class="spot-sub" data-zh="台東舊站遺跡 · 轉型中" data-en="Old station relics" data-ja="旧駅跡地">台東舊站遺跡 · 轉型中</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div class="xp-pill">+100 XP</div>
+                <div class="check pending" id="spot2-check"></div>
+              </div>
+            </div>
+            <div class="spot-card" onclick="checkIn(this,3)" style="opacity:0.5;">
+              <div class="spot-icon" style="background:#f1efe8;">🎨</div>
+              <div style="flex:1;min-width:0;">
+                <div class="spot-name" data-zh="裝置藝術區" data-en="Art Installation" data-ja="アート">裝置藝術區</div>
+                <div class="spot-sub" data-zh="完成 2 任務後解鎖" data-en="Unlock after 2 quests" data-ja="2クエスト後解放">完成 2 任務後解鎖</div>
+              </div>
+              <div style="text-align:right;flex-shrink:0;">
+                <div class="xp-pill locked">鎖定</div>
+                <div class="check pending" id="spot3-check"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="screen-quest" class="screen">
+          <div class="section-title" data-zh="進行中任務" data-en="Active Quests" data-ja="進行中">進行中任務</div>
+          <div class="quest-card">
+            <div class="quest-top">
+              <div class="quest-name" data-zh="空間故事收集者" data-en="Space Story Collector" data-ja="空間ストーリー">空間故事收集者</div>
+              <div class="quest-xp">+150 XP</div>
+            </div>
+            <div class="quest-desc" data-zh="探訪鐵花村內 3 處舊空間，了解每個空間的歷史脈絡與轉型故事。" data-en="Visit 3 old spaces in Tiehua Village and learn their history." data-ja="3か所の旧スペースを訪問し、歴史を学ぼう。">探訪鐵花村內 3 處舊空間，了解每個空間的歷史脈絡與轉型故事。</div>
+            <div class="quest-progress">
+              <div class="q-track"><div class="q-fill" id="q1-fill" style="width:66.6%;background:#1D9E75;"></div></div>
+              <span class="q-count" id="q1-count">2 / 3</span>
+            </div>
+            <button class="btn btn-primary" onclick="completeQuest()" data-zh="前往下一個景點 ↗" data-en="Go to next spot ↗" data-ja="次のスポットへ ↗">前往下一個景點 ↗</button>
+          </div>
+          <div class="quest-card">
+            <div class="quest-top">
+              <div class="quest-name" data-zh="文化知識小達人" data-en="Culture Quiz" data-ja="クイズチャレンジ">文化知識小達人</div>
+              <div class="quest-xp">+200 XP</div>
+            </div>
+            <div class="quest-desc" data-zh="回答 5 道歷史與文化測驗題，正確率達 80% 即可獲得徽章。" data-en="Answer 5 quiz questions with 80%+ accuracy to earn a badge." data-ja="5問に80%以上正解でバッジを獲得。">回答 5 道歷史與文化測驗題，正確率達 80% 即可獲得徽章。</div>
+            <div class="quest-progress">
+              <div class="q-track"><div class="q-fill" id="q2-fill" style="width:40%;background:#BA7517;"></div></div>
+              <span class="q-count">2 / 5</span>
+            </div>
+            <button class="btn" onclick="startQuiz()" data-zh="開始測驗" data-en="Take Quiz" data-ja="クイズ開始">開始測驗</button>
+          </div>
+          <div class="section-title" data-zh="已完成" data-en="Completed" data-ja="完了">已完成</div>
+          <div class="quest-card" style="opacity:0.6;">
+            <div class="quest-top">
+              <div class="quest-name" data-zh="初次打卡" data-en="First Check-in" data-ja="初回チェックイン">初次打卡</div>
+              <div class="quest-xp" style="color:#888780;">+60 XP 已獲得</div>
+            </div>
+            <div class="quest-desc" data-zh="完成你在鐵花村的第一次景點打卡。" data-en="Completed your first check-in at Tiehua Village." data-ja="鐵花村で初めてチェックインしました。">完成你在鐵花村的第一次景點打卡。</div>
+            <div class="badge-row"><span class="badge badge-green">✓ 已完成</span></div>
+          </div>
+        </div>
+
+        <div id="screen-feedback" class="screen">
+          <div style="font-size:13px;font-weight:500;color:#2c2c2a;margin-bottom:2px;" data-zh="分享你的觀感" data-en="Share your thoughts" data-ja="ご意見をどうぞ">分享你的觀感</div>
+          <div style="font-size:11px;color:#888780;margin-bottom:10px;" data-zh="你的回饋將幫助改善鐵花村的觀光體驗" data-en="Your feedback helps improve the experience" data-ja="ご意見は観光体験の改善に役立ちます">你的回饋將幫助改善鐵花村的觀光體驗</div>
+          <div class="fb-q" data-zh="整體體驗評分" data-en="Overall Experience" data-ja="総合評価">整體體驗評分</div>
+          <div class="rating-row" id="star-row">
+            <span class="star" onclick="rate(1)">★</span><span class="star" onclick="rate(2)">★</span><span class="star" onclick="rate(3)">★</span><span class="star" onclick="rate(4)">★</span><span class="star" onclick="rate(5)">★</span>
+          </div>
+          <div class="fb-q" data-zh="你最喜歡哪些面向？" data-en="What did you enjoy?" data-ja="どの点が良かったですか？">你最喜歡哪些面向？</div>
+          <div class="chip-row">
+            <button class="chip" onclick="toggleChip(this)" data-zh="歷史故事" data-en="History" data-ja="歴史">歷史故事</button>
+            <button class="chip" onclick="toggleChip(this)" data-zh="音樂表演" data-en="Music" data-ja="音楽">音樂表演</button>
+            <button class="chip" onclick="toggleChip(this)" data-zh="建築空間" data-en="Architecture" data-ja="建築">建築空間</button>
+            <button class="chip" onclick="toggleChip(this)" data-zh="原住民文化" data-en="Indigenous" data-ja="先住民">原住民文化</button>
+            <button class="chip" onclick="toggleChip(this)" data-zh="文創市集" data-en="Craft Market" data-ja="クラフト">文創市集</button>
+          </div>
+          <div class="fb-q" data-zh="有什麼建議想告訴我們？" data-en="Any suggestions?" data-ja="ご提案は？">有什麼建議想告訴我們？</div>
+          <textarea class="feedback-area" id="fb-text" placeholder="例如：希望增加更多雙語解說牌..."></textarea>
+          <div class="fb-q" data-zh="你是怎麼知道鐵花村的？" data-en="How did you find us?" data-ja="どのようにして？">你是怎麼知道鐵花村的？</div>
+          <div class="chip-row">
+            <button class="chip" onclick="toggleChip(this)" data-zh="社群媒體" data-en="Social Media" data-ja="SNS">社群媒體</button>
+            <button class="chip" onclick="toggleChip(this)" data-zh="朋友推薦" data-en="Friend" data-ja="友人">朋友推薦</button>
+            <button class="chip" onclick="toggleChip(this)" data-zh="旅遊網站" data-en="Travel Site" data-ja="旅行サイト">旅遊網站</button>
+            <button class="chip" onclick="toggleChip(this)" data-zh="偶然路過" data-en="Stumbled upon" data-ja="たまたま">偶然路過</button>
+          </div>
+          <button class="btn btn-primary" onclick="submitFeedback()" data-zh="送出回饋 +30 XP" data-en="Submit +30 XP" data-ja="送信 +30 XP">送出回饋 +30 XP</button>
+          <div class="divider"></div>
+          <div class="section-title" data-zh="回饋資料統計" data-en="Feedback Stats" data-ja="統計">回饋資料統計</div>
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-num">87</div><div class="stat-label" data-zh="本月回饋" data-en="This month" data-ja="今月">本月回饋</div></div>
+            <div class="stat-card"><div class="stat-num">4.3</div><div class="stat-label" data-zh="平均評分" data-en="Avg rating" data-ja="平均">平均評分</div></div>
+            <div class="stat-card"><div class="stat-num">68%</div><div class="stat-label" data-zh="推薦意願" data-en="Return rate" data-ja="再訪率">推薦意願</div></div>
+          </div>
+          <div style="font-size:10px;color:#888780;margin-top:4px;" data-zh="熱門：#歷史故事 #原住民文化 #空間體驗" data-en="Top: #History #IndigenousCulture #Space" data-ja="人気: #歴史 #先住民 #空間">熱門：#歷史故事 #原住民文化 #空間體驗</div>
+        </div>
+
+        <div id="screen-profile" class="screen">
+          <div class="profile-wrap">
+            <div class="avatar">🧭</div>
+            <div class="profile-name">蘇旅人</div>
+            <div class="profile-sub" data-zh="台東鐵花村探索者" data-en="Tiehua Explorer" data-ja="鐵花村探索者">台東鐵花村探索者</div>
+            <div class="rank-badge" data-zh="等級 3 — 文化旅人" data-en="Level 3 — Culture Traveler" data-ja="Lv3 — 文化旅人">等級 3 — 文化旅人</div>
+          </div>
+          <div class="divider"></div>
+          <div class="stat-grid">
+            <div class="stat-card"><div class="stat-num" id="p-xp">240</div><div class="stat-label">XP</div></div>
+            <div class="stat-card"><div class="stat-num" id="p-spots">3</div><div class="stat-label" data-zh="景點" data-en="Spots" data-ja="スポット">景點</div></div>
+            <div class="stat-card"><div class="stat-num">2</div><div class="stat-label" data-zh="徽章" data-en="Badges" data-ja="バッジ">徽章</div></div>
+          </div>
+          <div class="section-title" data-zh="我的徽章" data-en="My Badges" data-ja="マイバッジ">我的徽章</div>
+          <div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:10px;">
+            <div style="text-align:center;padding:8px 4px;background:#f1efe8;border-radius:8px;"><div style="font-size:18px;">🏅</div><div style="font-size:9px;color:#5f5e5a;margin-top:3px;" data-zh="文化探索" data-en="Explorer" data-ja="探索">文化探索</div></div>
+            <div style="text-align:center;padding:8px 4px;background:#f1efe8;border-radius:8px;"><div style="font-size:18px;">📖</div><div style="font-size:9px;color:#5f5e5a;margin-top:3px;" data-zh="歷史守護" data-en="Historian" data-ja="歴史家">歷史守護</div></div>
+            <div style="text-align:center;padding:8px 4px;border:0.5px dashed #d3d1c7;border-radius:8px;opacity:0.4;"><div style="font-size:18px;">🎵</div><div style="font-size:9px;color:#5f5e5a;margin-top:3px;" data-zh="音樂感受" data-en="Music" data-ja="音楽">音樂感受</div></div>
+            <div style="text-align:center;padding:8px 4px;border:0.5px dashed #d3d1c7;border-radius:8px;opacity:0.4;"><div style="font-size:18px;">🏗</div><div style="font-size:9px;color:#5f5e5a;margin-top:3px;" data-zh="空間解讀" data-en="Space" data-ja="空間">空間解讀</div></div>
+          </div>
+          <div class="section-title" data-zh="語言設定" data-en="Language" data-ja="言語">語言設定</div>
+          <div class="lang-row">
+            <button class="lang-btn active" onclick="setLang('zh')">中文</button>
+            <button class="lang-btn" onclick="setLang('en')">English</button>
+            <button class="lang-btn" onclick="setLang('ja')">日本語</button>
+          </div>
+          <div style="font-size:10px;color:#888780;text-align:center;padding-bottom:4px;" data-zh="資料收集符合個資保護規範，僅作為鐵花村觀光改善參考。" data-en="Data collection complies with privacy regulations." data-ja="データ収集はプライバシー規制に準拠しています。">資料收集符合個資保護規範，僅作為鐵花村觀光改善參考。</div>
+        </div>
+      </div>
+
+      <div style="background:white;padding:6px 0 10px;display:flex;justify-content:center;">
+        <div style="width:100px;height:4px;background:#1a1a1a;border-radius:99px;opacity:0.15;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+var currentLang='zh', xp=240, visited=[true,true,false,false];
+var quizStep=0, quizCorrect=0;
+var quizData={
+  zh:[{q:'鐵花村原本是什麼用途？',opts:['軍事基地','台東火車站舊址','廢棄工廠','日式神社'],ans:1},{q:'弘前市最著名的農產品？',opts:['稻米','葡萄','蘋果','茶葉'],ans:2},{q:'小樽最著名的歷史景觀？',opts:['城堡','運河','神社','溫泉'],ans:1}],
+  en:[{q:'What was Tiehua Village originally?',opts:['Military base','Old train station','Factory','Shrine'],ans:1},{q:'Hirosaki is famous for?',opts:['Rice','Grapes','Apples','Tea'],ans:2},{q:'Otaru is known for its?',opts:['Castle','Canal','Temple','Onsen'],ans:1}],
+  ja:[{q:'鐵花村はもともと何？',opts:['軍事基地','旧駅','廃工場','神社'],ans:1},{q:'弘前市の名産は？',opts:['米','ブドウ','リンゴ','茶'],ans:2},{q:'小樽の有名な景観は？',opts:['城','運河','神社','温泉'],ans:1}]
+};
+function switchTab(t){
+  document.querySelectorAll('.tab').forEach((b,i)=>{['home','quest','feedback','profile'].forEach((n,j)=>{if(j===(['home','quest','feedback','profile'].indexOf(t)))b.classList.toggle('active',i===j);});});
+  document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',['home','quest','feedback','profile'][i]===t));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+t).classList.add('active');
+}
+function showToast(m){var e=document.getElementById('toast');e.textContent=m;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2000);}
+function updateXP(){
+  var pct=Math.min(100,Math.round(xp/500*100));
+  document.getElementById('main-xp-fill').style.width=pct+'%';
+  document.getElementById('xp-display').textContent=xp+' / 500 XP';
+  document.getElementById('s-xp').textContent=xp;
+  document.getElementById('p-xp').textContent=xp;
+}
+function checkIn(card,idx){
+  if(idx===3){showToast('🔒 完成 2 任務後解鎖');return;}
+  if(visited[idx])return;
+  visited[idx]=true;
+  var gains=[60,80,100,120];
+  xp+=gains[idx];
+  document.getElementById('spot'+idx+'-check').className='check done';
+  document.getElementById('spot'+idx+'-check').textContent='✓';
+  updateXP();
+  var v=visited.filter(Boolean).length;
+  document.getElementById('s-visited').textContent=v;
+  document.getElementById('p-spots').textContent=v;
+  showToast('打卡成功！+'+gains[idx]+' XP');
+}
+function completeQuest(){
+  document.getElementById('q1-fill').style.width='100%';
+  document.getElementById('q1-count').textContent='3 / 3';
+  xp+=150; updateXP();
+  document.getElementById('s-quests').textContent=3;
+  showToast('任務完成！+150 XP 🎉');
+}
+function startQuiz(){
+  quizStep=0;quizCorrect=0;
+  var data=quizData[currentLang]||quizData.zh;
+  renderQuiz(data);
+}
+function renderQuiz(data){
+  var q=data[quizStep];
+  var existing=document.getElementById('quiz-box');
+  var html='<div id="quiz-box" style="background:white;border:0.5px solid rgba(0,0,0,0.1);border-radius:10px;padding:12px;margin-top:8px;">'
+    +'<div style="font-size:11px;font-weight:500;color:#2c2c2a;margin-bottom:10px;">Q'+(quizStep+1)+'/'+data.length+'. '+q.q+'</div>'
+    +'<div>'+q.opts.map((o,i)=>'<button onclick="answerQuiz('+i+')" class="btn" style="margin-bottom:5px;text-align:left;font-size:11px;">'+o+'</button>').join('')+'</div>'
+    +'</div>';
+  if(existing)existing.outerHTML=html;
+  else document.getElementById('screen-quest').insertAdjacentHTML('beforeend',html);
+}
+function answerQuiz(choice){
+  var data=quizData[currentLang]||quizData.zh;
+  var correct=choice===data[quizStep].ans;
+  if(correct){quizCorrect++;showToast('✓ 正確！');}
+  else showToast('答案是：'+data[quizStep].opts[data[quizStep].ans]);
+  quizStep++;
+  if(quizStep<data.length){setTimeout(()=>renderQuiz(data),700);}
+  else{
+    var pct=Math.round(quizCorrect/data.length*100);
+    setTimeout(()=>{
+      document.getElementById('quiz-box').innerHTML='<div style="text-align:center;padding:14px;">'
+        +'<div style="font-size:22px;margin-bottom:6px;">'+(pct>=60?'🏅':'📚')+'</div>'
+        +'<div style="font-size:13px;font-weight:500;color:#2c2c2a;">'+pct+'% 正確率</div>'
+        +'<div style="font-size:11px;color:#5f5e5a;margin-top:4px;">'+(pct>=60?'恭喜獲得文化知識徽章！':'再努力一點，你可以的！')+'</div>'
+        +(pct>=60?'<div style="margin-top:8px;"><span class="badge badge-green">+200 XP</span></div>':'')+'</div>';
+      if(pct>=60){xp+=200;updateXP();}
+    },800);
+  }
+}
+function rate(n){document.querySelectorAll('.star').forEach((s,i)=>s.classList.toggle('lit',i<n));}
+function toggleChip(el){el.classList.toggle('on');}
+function submitFeedback(){
+  xp+=30;updateXP();
+  document.getElementById('fb-text').value='';
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+  document.querySelectorAll('.star').forEach(s=>s.classList.remove('lit'));
+  showToast('感謝回饋！+30 XP');
+}
+function setLang(lang){
+  currentLang=lang;
+  document.querySelectorAll('[data-'+lang+']').forEach(el=>el.textContent=el.getAttribute('data-'+lang));
+  document.querySelectorAll('.lang-btn').forEach((b,i)=>b.classList.toggle('active',['zh','en','ja'][i]===lang));
+  document.querySelectorAll('.tab').forEach((b,i)=>{
+    var L={zh:['探索','任務','回饋','我的'],en:['Explore','Quests','Feedback','Profile'],ja:['探索','クエスト','回答','プロフ']};
+    b.textContent=L[lang][i];
+  });
+  var ph={zh:'例如：希望增加更多雙語解說牌...',en:'e.g. Would love more bilingual signs...',ja:'例：案内板を増やしてほしい...'};
+  if(document.getElementById('fb-text'))document.getElementById('fb-text').placeholder=ph[lang];
+}
+</script>
